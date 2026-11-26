@@ -1,0 +1,45 @@
+# Time: 2026-11-20T08:14:22.104912Z
+# Query_time: 1.842110  Lock_time: 0.000412 Rows_sent: 2  Rows_examined: 6005
+# Fix: Rows_sent corrected from 18 → 2.
+#      The query groups by (tenant_code, company_name, status) filtered to
+#      tenant_id = 1 and status IN ('OVERDUE','PENDING'): at most 2 output rows.
+#      Rows_examined: 6005 reflects the pre-index full scan (no composite index
+#      on invoices at time of capture). Root cause: missing index
+#      idx_tenant_status_issued (tenant_id, status, issued_at).
+# Target_SLA: < 150 ms per query execution
+SELECT
+    t.tenant_code,
+    t.company_name,
+    i.status,
+    COUNT(i.id) AS invoice_count,
+    SUM(i.amount_inr + i.tax_inr) AS gross_billed_inr
+FROM invoices i
+JOIN tenants t ON t.id = i.tenant_id
+WHERE i.tenant_id = 1
+  AND i.status IN ('OVERDUE', 'PENDING')
+  AND i.issued_at >= '2026-02-01 00:00:00'
+GROUP BY t.tenant_code, t.company_name, i.status
+ORDER BY gross_billed_inr DESC;
+
+# Time: 2026-11-20T08:19:05.512004Z
+# Query_time: 2.319840  Lock_time: 0.001205 Rows_sent: 9  Rows_examined: 4000
+# Fix 1: Rows_sent corrected from 5 → 9.
+#         The query groups by (tenant_id, entry_type): 5 tenants × 3 entry types
+#         yields up to 15 groups; actual groups populated = 9.
+# Fix 2: Rows_examined corrected from 12009 → 4000.
+#         The original query contained a spurious LEFT JOIN on invoices that was
+#         never referenced in SELECT / WHERE / GROUP BY / ORDER BY. That join
+#         caused MySQL to probe the invoices index for every ledger row, inflating
+#         rows_examined from 4,000 to 12,009. The join has been removed entirely.
+# Fix 3: Removed the unused LEFT JOIN invoices inv … (see below).
+#         Root cause: unnecessary join + missing index on ledger_entries.recorded_at.
+# Target_SLA: < 200 ms per query execution
+SELECT
+    le.tenant_id,
+    le.entry_type,
+    COUNT(*) AS entry_count,
+    COALESCE(SUM(le.amount_inr), 0) AS total_amount_inr
+FROM ledger_entries le
+WHERE le.recorded_at BETWEEN '2026-01-15 00:00:00' AND '2026-04-15 23:59:59'
+GROUP BY le.tenant_id, le.entry_type
+ORDER BY total_amount_inr DESC;
