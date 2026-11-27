@@ -1,0 +1,15 @@
+{\rtf1\ansi\deff0{\fonttbl{\f0 Helvetica;}}\f0\fs24
+Domain: Software Engineering (Brownfield Repos, CI/CD, Cloud & Infra)\par
+Main app: Cursor\par
+\par
+Topology: Cursor (LOOKUP) -> Docker (MODIFY) -> Cursor (MODIFY) -> Cursor (CREATE) -> Terminal (LOOKUP) -> Cursor (CREATE) -> Git (CREATE) -> Terminal (CREATE)\par
+\par
+Request: I will refactor an existing PHP/MySQL ERP payroll and leave-balance module to fix concurrent leave-deduction race conditions and missing general-ledger journal rollbacks on failed runs, adding automated integration tests and CI checks. I will deliver an updated codebase archive, test report, and release runbook ready for engineering review.\par
+\par
+Task Description:\par
+1. Review payroll and leave-balance code in Cursor to isolate concurrency and rollback flaws.\par
+2. Refactor database interactions with row locking and general-ledger transaction rollbacks.\par
+3. Develop automated integration tests and continuous integration check configs.\par
+4. Execute test suites inside Docker environments via Terminal to validate concurrency safety.\par
+5. Document release runbooks and package delivery archives for engineering review.\par
+}

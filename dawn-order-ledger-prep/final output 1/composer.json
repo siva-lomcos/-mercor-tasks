@@ -1,0 +1,29 @@
+{
+  "name": "dawn/payroll-leave-v2",
+  "description": "Refactored PHP/MySQL ERP payroll and leave-balance module with row locking, atomic GL transactions, and idempotency",
+  "type": "project",
+  "require": {
+    "php": ">=8.1",
+    "ext-pdo": "*",
+    "ext-pdo_mysql": "*"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^11.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "Dawn\\PayrollLeave\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Dawn\\PayrollLeave\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "test:unit": "phpunit --testsuite Unit",
+    "test:integration": "phpunit --testsuite Integration",
+    "lint": "find src tests scripts public -name '*.php' -print0 | xargs -0 -n1 php -l"
+  }
+}
